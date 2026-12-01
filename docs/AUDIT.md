@@ -17,8 +17,6 @@ All 19 public callable functions were inspected and have direct deterministic co
 | OK | Median networks and rolling median use comparisons only; the stateful API validates canonical state fields before mutation. | 100,000 deterministic reference comparisons, malformed-state preservation and reset checks. |
 | OK | Public declarations remain C99-compatible; source has no mandatory heap allocation or operating-system calls. | Strict C99 GCC, Clang and MSVC builds; source and API inspection. |
 
-The public namespace and header migration did not alter production algorithms. Current product-source comparisons and test evidence are reflected in the repository history and the test register.
-
 The exact hosted validation for source commit `e09b3f13579bd1da743a0c83c8b9996a6bb9dee7` is GitHub Actions run [46084904265](https://github.com/Vanderhell/estimora/actions/runs/46084904265): all eight GCC, Clang, MSVC, ASan, and UBSan jobs passed. The per-configuration test results are in [Testing](TESTING.md).
 
 ## API register

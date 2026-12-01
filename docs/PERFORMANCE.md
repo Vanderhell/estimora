@@ -1,10 +1,10 @@
 # Performance and ESP32-S3 footprint
 
-The values below are historical measurements from the pre-namespace source revision. Namespace migration preserved the normalized implementation bodies, but this revision has not been reflashed or remeasured. Treat the timing and object-footprint data as historical evidence for the same algorithms and toolchain conditions, not as a measurement of the current packaged artifact.
+The values below are historical measurements from an earlier source build. They have not been repeated for the current source revision. Treat the timing and object-footprint data as observations from the stated board and toolchain, not as measurements of the current packaged artifact.
 
 ## Current validation-sketch compile (not hardware execution)
 
-The namespaced ESP32-S3 validation sketch compiled with Arduino CLI 1.4.1, Arduino ESP32 core 3.3.10, and board target `esp32:esp32:ozobot_drvkit`. It was not flashed or executed because no authorized ESP32-S3 appeared in the read-only device inventory. The build report was 291,877 bytes program storage (of 3,145,728) and 26,140 bytes global memory (of 327,680) for the complete sketch plus framework. These figures do not isolate Estimora. Current cycles, library-only flash/RAM, and stack remain NOT MEASURED.
+The ESP32-S3 validation sketch compiled with Arduino CLI 1.4.1, Arduino ESP32 core 3.3.10, and board target `esp32:esp32:ozobot_drvkit`. The compilation was not followed by a hardware run. Its build report was 291,877 bytes program storage (of 3,145,728) and 26,140 bytes global memory (of 327,680) for the complete sketch plus framework. These figures do not isolate Estimora. Current API-level hardware validation is **HW NOT VERIFIED**; cycles, library-only flash/RAM, and stack remain **NOT MEASURED**.
 
 ## Historical measurement method
 
@@ -44,7 +44,4 @@ Measurements were made on an Ozobot DRVKit identified by esptool as ESP32-S3 rev
 | ESTIMORA object `.data` + `.bss` | 0 bytes | The 19 production translation units declare no static initialized or zero-initialized storage in this build. |
 | Stack | NOT MEASURED | No stack bound is inferred from a single watermark. |
 
-The complete linker map and sketch build are generated in the directory passed to Arduino CLI with `--build-path`. `HW VERIFIED` applies to the tested board/revision and the test cases above; it does not certify worst-case cycle limits, other variants or an application-specific footprint.
-
-
-Current namespaced revision: HW NOT VERIFIED; no available board was identified as an authorized ESP32-S3 test target. No current-revision cycles, flash, static RAM, or stack figures are claimed.
+`HW VERIFIED` applies only to the tested board/revision and the representative test cases above; it does not certify worst-case cycle limits, other variants, or an application-specific footprint. Current source revision: **HW NOT VERIFIED**. Current-source cycles, isolated flash, static RAM, and stack are **NOT MEASURED**.

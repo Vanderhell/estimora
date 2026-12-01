@@ -19,7 +19,7 @@ The final CTest suite contains 37 entries (17 behavior tests, 19 standalone C99 
 | MSVC 19.42.34444 | Debug | PASS, 37/37 |
 | MSVC 19.42.34444 | Release | PASS, 37/37 |
 
-All six configurations used strict warnings (`-Wall -Wextra -Wpedantic -Werror` or `/W4 /WX`). The entropy and audit test executables link the platform math library where required; the production target does not have a libm dependency. The test targets include assert-based legacy cases only after explicitly undefining `NDEBUG`; these assertions remain live in Release.
+All six configurations used strict warnings (`-Wall -Wextra -Wpedantic -Werror` or `/W4 /WX`). The entropy and audit test executables link the platform math library where required; the production target does not have a libm dependency. Existing assertion-based tests are compiled with `NDEBUG` undefined, so their checks remain active in Release.
 
 ## Reproduce
 
@@ -39,21 +39,7 @@ cmake --build build-msvc --config Release --parallel
 ctest --test-dir build-msvc -C Release --output-on-failure
 ```
 
-Current productized revision: **HW NOT VERIFIED**. A read-only board inventory found no ESP32-S3 (only a generic serial device); no firmware was flashed. Historical pre-namespace evidence is summarized in [Performance](PERFORMANCE.md). The migrated validation sketch is `tests/esp32/estimora_esp32/estimora_esp32.ino`. To repeat with Arduino CLI on an authorized Ozobot DRVKit test device, set `$PORT` to the confirmed device port, then stage the sketch and production C files in a temporary Arduino sketch directory (the directory and `.ino` basename must match):
-
-```powershell
-$sketch = Join-Path $env:TEMP 'estimora_esp32'
-$build = Join-Path $env:TEMP 'estimora_esp32_build'
-New-Item -ItemType Directory -Force $sketch | Out-Null
-Copy-Item tests\esp32\estimora_esp32\estimora_esp32.ino $sketch -Force
-Copy-Item src\*.c $sketch -Force
-$headerDir = Join-Path $sketch 'estimora\statistics'
-New-Item -ItemType Directory -Force $headerDir | Out-Null
-Copy-Item include\estimora\statistics\*.h $headerDir -Force
-arduino-cli compile --fqbn esp32:esp32:ozobot_drvkit --build-path $build $sketch
-arduino-cli upload --fqbn esp32:esp32:ozobot_drvkit -p $PORT --input-dir $build
-arduino-cli monitor -p $PORT --config baudrate=115200
-```
+Current source revision: **HW NOT VERIFIED**. A historical ESP32-S3 correctness run is summarized in [Performance](PERFORMANCE.md). Hardware execution, current-source cycles, and isolated current-source memory measurements are not recorded.
 
 The renamed sketch compiled locally against Arduino ESP32 core 3.3.10, but was not flashed or run. Its build report showed 291,877 bytes program storage and 26,140 bytes global memory for the complete test firmware and runtime; these figures are not an isolated library measurement. The sketch prints one `PASS`/`FAIL` line per API and `ESTIMORA_ALL19_PASS` only when all expected outputs match.
 
