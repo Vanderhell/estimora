@@ -45,7 +45,7 @@ The renamed sketch compiled locally against Arduino ESP32 core 3.3.10, but was n
 
 ## Sanitizers and CI
 
-GCC AddressSanitizer and UndefinedBehaviorSanitizer jobs are configured in `.github/workflows/ci.yml` on Ubuntu 24.04. Local sanitizer execution on the Windows host was **NOT RUN**: its installed MinGW GCC has no `libasan` or `libubsan`, the installed Clang has no Windows sanitizer runtimes, and WSL is unavailable in this environment. The hosted run for the productization commit is recorded below once all jobs for that exact revision have completed.
+GCC AddressSanitizer and UndefinedBehaviorSanitizer jobs are configured in `.github/workflows/ci.yml` on Ubuntu 24.04. Local ASan/UBSan results are **NOT RUN**. The workflow run and per-job results for the tested commit are reported below when available.
 
 | Remote workflow check | Result on source commit `e09b3f1` |
 |---|---|
