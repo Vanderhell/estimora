@@ -1,61 +1,15 @@
-# Testing and verification
+# Testing
 
-## Direct API suite
+## Build and run
 
-`tests/test_audit.c` calls all 19 public functions. It uses a fixed xorshift seed (`0xA341316C`), explicit `CHECK` failure handling (never `assert`), and 100,000 deterministic cases for each applicable numerical operation. Reference calculations use widened integer sums, separately written cumulative/redistribution/quantile formulas, insertion sort, or the C math library; expected values are not obtained from production functions. Boundary checks include `INT32_MIN`, `INT32_MAX`, `UINT32_MAX`, empty and invalid inputs, overflow, negative rounding and documented alias behavior.
-
-The entropy comparison uses the exact two-bin Shannon formula `-(p log2(p) + q log2(q))/8` in the host math library and checks the documented bound `2^-18 + 0.5 * 2^-fractional_bits`. Across the 100,000 seeded distributions and their varying precisions, the maximum absolute quantized error observed was **0.00195244758256**. This includes the allowed final Q-format rounding term; it is not the maximum over all possible histograms.
-
-## Host toolchain results
-
-The final CTest suite contains 37 entries (17 behavior tests, 19 standalone C99 public-header translation units, and one aggregate C++ header/link smoke test). The direct audit test calls all 19 public APIs. Each registered runtime test uses checks that remain effective with `NDEBUG`; `test_audit.c` uses an explicit `CHECK` macro.
-
-| Compiler / version | Configuration | Build and tests |
-|---|---|---|
-| GCC 16.1.0 (MinGW-w64 UCRT POSIX) | Debug | PASS, 37/37 |
-| GCC 16.1.0 (MinGW-w64 UCRT POSIX) | Release | PASS, 37/37 |
-| ClangCL 19.1.5 (Visual Studio 2022 integration) | Debug | PASS, 37/37 |
-| ClangCL 19.1.5 (Visual Studio 2022 integration) | Release | PASS, 37/37 |
-| MSVC 19.42.34444 | Debug | PASS, 37/37 |
-| MSVC 19.42.34444 | Release | PASS, 37/37 |
-
-All six configurations used strict warnings (`-Wall -Wextra -Wpedantic -Werror` or `/W4 /WX`). The entropy and audit test executables link the platform math library where required; the production target does not have a libm dependency. Existing assertion-based tests are compiled with `NDEBUG` undefined, so their checks remain active in Release.
-
-## Reproduce
-
-GCC, using Ninja:
+The library test suite is registered with CTest. A strict Release build can be configured and run with:
 
 ```sh
-cmake -G Ninja -S . -B build-gcc -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DESTIMORA_BUILD_TESTS=ON -DESTIMORA_STRICT_WARNINGS=ON
-cmake --build build-gcc --parallel
-ctest --test-dir build-gcc --output-on-failure
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DESTIMORA_BUILD_TESTS=ON -DESTIMORA_STRICT_WARNINGS=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build --config Release --output-on-failure
 ```
 
-Clang follows the same commands with `-DCMAKE_C_COMPILER=clang`. MSVC with the Visual Studio 2022 generator:
+Use a separate build directory for Debug builds. With a single-configuration generator, set CMAKE_BUILD_TYPE to Debug or Release at configure time. With a multi-configuration generator, select the configuration with --config for build and -C for CTest.
 
-```powershell
-cmake -S . -B build-msvc -DESTIMORA_BUILD_TESTS=ON -DESTIMORA_STRICT_WARNINGS=ON
-cmake --build build-msvc --config Release --parallel
-ctest --test-dir build-msvc -C Release --output-on-failure
-```
-
-Current source revision: **HW NOT VERIFIED**. A historical ESP32-S3 correctness run is summarized in [Performance](PERFORMANCE.md). Hardware execution, current-source cycles, and isolated current-source memory measurements are not recorded.
-
-The renamed sketch compiled locally against Arduino ESP32 core 3.3.10, but was not flashed or run. Its build report showed 291,877 bytes program storage and 26,140 bytes global memory for the complete test firmware and runtime; these figures are not an isolated library measurement. The sketch prints one `PASS`/`FAIL` line per API and `ESTIMORA_ALL19_PASS` only when all expected outputs match.
-
-## Sanitizers and CI
-
-GCC AddressSanitizer and UndefinedBehaviorSanitizer jobs are configured in `.github/workflows/ci.yml` on Ubuntu 24.04. Local ASan/UBSan results are **NOT RUN**. The workflow run and per-job results for the tested commit are reported below when available.
-
-| Remote workflow check | Result on source commit `e09b3f1` |
-|---|---|
-| GCC Debug | PASS, 37/37 |
-| GCC Release | PASS, 37/37 |
-| Clang Debug | PASS, 37/37 |
-| Clang Release | PASS, 37/37 |
-| MSVC Debug | PASS, 37/37 |
-| MSVC Release | PASS, 37/37 |
-| GCC AddressSanitizer | PASS |
-| GCC UndefinedBehaviorSanitizer | PASS |
-
-GitHub Actions run [46084904265](https://github.com/Vanderhell/estimora/actions/runs/46084904265) completed success with all 8/8 jobs green on commit `e09b3f13579bd1da743a0c83c8b9996a6bb9dee7`. This is the source-validation commit; a later documentation-only update does not alter code or build configuration.
+Test cases are maintained in the tests directory. Optional extended or compiler-specific test targets are controlled by the CMake options documented in the root CMakeLists.txt.

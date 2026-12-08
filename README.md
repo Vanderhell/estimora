@@ -55,8 +55,6 @@ Include the required header from `include/` and compile the corresponding `src/e
 
 ## Validation
 
-The enabled suite directly calls all 19 public operations, includes fixed-seed differential and boundary checks, compiles each public header independently as C99, and compiles/links the complete public header set from C++. The exact host matrix, sanitizer status, hardware evidence and known limits are recorded in [Testing](docs/TESTING.md), [Audit](docs/AUDIT.md), and [Performance](docs/PERFORMANCE.md).
-
 ## Versioning
 
 Version 0.2.0 uses the `estimora_` public namespace and namespaced include paths. This is a source-level breaking change from 0.1.0; see [Changelog](CHANGELOG.md).
