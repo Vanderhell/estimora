@@ -22,3 +22,7 @@ On 2026-12-08, GCC 16.1.0, Clang 22.1.8 using the Windows GNU target, and MSVC 1
 
 - Direct API call scan: 19/19 public callable functions are called from test source compiled into a CTest-registered executable. This records direct call coverage; it is not branch or exhaustive correctness coverage.
 - Sanitizers: MSYS2 Clang 22.1.7, Debug, `-fsanitize=address,undefined` ? configure, build and all registered CTest tests passed.
+
+## ESP32-S3 validation (2026-12-08)
+
+The Arduino ESP32 core 3.3.10 harness reported `ESTIMORA_ALL19_PASS` on ESP32-S3 at 240 MHz. It called all 19 functions against fixed expected results using the current product sources. A timing value was collected for each function over 1,000 repetitions; these are single-sample averages from the harness and do not subtract a matched loop baseline. They are indicative only, not isolated cycle costs or median measurements. The harness did not record compiler optimization flags, isolated flash/RAM contribution or stack use.
