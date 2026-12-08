@@ -17,3 +17,8 @@ Test cases are maintained in the tests directory. Optional extended or compiler-
 ## Verified local matrix
 
 On 2026-12-08, GCC 16.1.0, Clang 22.1.8 using the Windows GNU target, and MSVC 19.42.34444.0 passed Debug and Release builds and all 37 registered CTest entries per configuration. Test targets explicitly undefine `NDEBUG`, so `assert()` checks remain active in Release.
+
+## Direct-call coverage and sanitizer validation ? 2026-12-08
+
+- Direct API call scan: 19/19 public callable functions are called from test source compiled into a CTest-registered executable. This records direct call coverage; it is not branch or exhaustive correctness coverage.
+- Sanitizers: MSYS2 Clang 22.1.7, Debug, `-fsanitize=address,undefined` ? configure, build and all registered CTest tests passed.
