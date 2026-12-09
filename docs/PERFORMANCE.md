@@ -2,15 +2,28 @@
 
 ## ESP32-S3 observation (2026-12-08)
 
-The current Arduino ESP32 core 3.3.10 test sketch ran on ESP32-S3 at 240 MHz and collected one averaged cycle reading per API over 1,000 repetitions. The harness does not use repeated samples or a matched baseline, so these numbers are indicative timings only. The reported values, in API order from `tests/esp32/estimora_esp32/estimora_esp32.ino`, were:
+The Arduino ESP32 core 3.3.10 sketch ran on ESP32-S3 at 240 MHz and reported one average cycle reading per API over 1,000 repetitions. The harness did not collect repeated samples or subtract timing-loop overhead; values are indicative total harness timings, not isolated function costs. Optimization flags were not recorded.
 
-| API index | Measured cycles/call |
-|---:|---:|
-| 1–5 | 2607, 5471, 4935, 1361, 6538 |
-| 6–10 | 48179, 1750, 4675, 2635, 34 |
-| 11–15 | 213, 70, 223, 34, 59 |
-| 16–19 | 63, 24, 318, 246 |
+| API | Observed cycles/call |
+|---|---:|
+| `estimora_histogram_total_u32` | 2607 |
+| `estimora_hist_cdf_u32` | 5471 |
+| `estimora_hist_clip_redistribute_u32` | 4935 |
+| `estimora_hist_dynamic_range_u32` | 1361 |
+| `estimora_hist_entropy_norm_q` | 6538 |
+| `estimora_hist_equalize_u8` | 48179 |
+| `estimora_hist_low_percentile_u32` | 1750 |
+| `estimora_hist_high_percentile_u32` | 4675 |
+| `estimora_hist_valley_count_u32` | 2635 |
+| `estimora_image_hist_bin_u32` | 34 |
+| `estimora_mean3_i32` | 213 |
+| `estimora_mean4_i32` | 70 |
+| `estimora_mean5_i32` | 223 |
+| `estimora_median_network5_i32` | 34 |
+| `estimora_median_network7_i32` | 59 |
+| `estimora_running_median3_i32` | 63 |
+| `estimora_sensor_triple_median_i32` | 24 |
+| `estimora_trimmed_mean5_i32` | 318 |
+| `estimora_weighted_sensor_fuse_i32` | 246 |
 
-The API order is: histogram total; histogram CDF; clip/redistribute; dynamic range; entropy; equalize; low percentile; high percentile; valley count; image histogram bin; mean3; mean4; mean5; median5; median7; running median3; triple median; trimmed mean5; weighted fusion.
-
-Optimization flags, timing-loop overhead, repeated-sample variation, isolated library flash/static RAM and stack use were not measured. These values are not isolated costs or worst-case bounds.
+The measurements use the fixed representative inputs in `tests/esp32/estimora_esp32/estimora_esp32.ino`. They are not worst-case bounds. The Arduino map combines sketch and library code, so isolated library flash/static RAM were not measured. Stack usage was not measured.
